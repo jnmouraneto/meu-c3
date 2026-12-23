@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d6b60">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meu C3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<title>Meu C3</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Coluna única de celular; o que pede atenção vira cartão; navegação por abas embaixo */
+:root{
+  --bg:#f1f4f3; --surface:#ffffff; --ink:#151c1a; --muted:#586561; --line:#d9e1de;
+  --accent:#0d6b60; --accent-ink:#ffffff; --accent-soft:#e2f0ed;
+  --late:#a4190f; --late-bg:#fdeae8; --soon:#7a5200; --soon-bg:#fcf0cc; --check:#9a3f06; --check-bg:#ffead9; --ok:#05603a; --ok-bg:#e0f3e9;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894;
+  --font-d:'Space Grotesk',system-ui,sans-serif; --font-b:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1312; --surface:#181e1c; --ink:#e8eeec; --muted:#9caaa6; --line:#2b3431;
+  --accent:#39c3ae; --accent-ink:#05201c; --accent-soft:#12302b;
+  --late:#ff9b91; --late-bg:#3b1815; --soon:#f0c255; --soon-bg:#33280c; --check:#ffae72; --check-bg:#38210f; --ok:#66d6a0; --ok-bg:#10301f;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1312; --surface:#181e1c; --ink:#e8eeec; --muted:#9caaa6; --line:#2b3431;
+  --accent:#39c3ae; --accent-ink:#05201c; --accent-soft:#12302b;
+  --late:#ff9b91; --late-bg:#3b1815; --soon:#f0c255; --soon-bg:#33280c; --check:#ffae72; --check-bg:#38210f; --ok:#66d6a0; --ok-bg:#10301f;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-b)}
+.app{max-width:540px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 100px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font:700 22px/1.2 var(--font-d);margin:0}
+h2{font:700 17px/1.25 var(--font-d);margin:0}
+h3{font:500 12px/1.3 var(--font-b);margin:0;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+p{margin:0}
+.sub{color:var(--muted);font-size:13px}
+.odo{display:flex;align-items:baseline;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 11px;font:700 18px var(--font-d);font-variant-numeric:tabular-nums;cursor:pointer}
+.odo small{font:600 10px var(--font-b);color:var(--muted);letter-spacing:.08em}
+.view{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.big{font:700 34px/1.05 var(--font-d);font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.split{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.split>:first-child{min-width:0}
+.list{display:flex;flex-direction:column}
+.li{display:flex;flex-direction:column;gap:5px;padding:11px 0;border-top:1px solid var(--line);min-width:0}
+.li:first-child{border-top:0;padding-top:2px}
+.li b{font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 9px;font:600 12px var(--font-b);white-space:nowrap}
+.late{background:var(--late-bg);color:var(--late)} .soon{background:var(--soon-bg);color:var(--soon)} .check,.partial,.note{background:var(--check-bg);color:var(--check)} .ok{background:var(--ok-bg);color:var(--ok)}
+.btn{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;font:600 14px var(--font-b);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--line)}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn.danger{background:transparent;color:var(--late);border-color:var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font:600 13px var(--font-b)}
+input[type=text],input[type=date],select,textarea{width:100%;font:15px var(--font-b);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:14px}
+.checkline input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--accent)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);z-index:5}
+.tabs button{background:none;border:0;padding:9px 0 10px;color:var(--muted);font:500 11px var(--font-b);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.tabs button[aria-current="page"]{color:var(--accent);font-weight:600}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);color:var(--ink);width:100%;max-width:540px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.err{color:var(--late);font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:13px;z-index:30;max-width:90%;text-align:center}
+details>summary{cursor:pointer;font-weight:600;font-size:14px}
+details[open]>summary{margin-bottom:8px}
+svg.chart{width:100%;height:auto;display:block;touch-action:manipulation}
+svg.chart text{font:11px var(--font-b);fill:var(--muted)}
+svg.chart .lab{fill:var(--ink);font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 4px;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div><h1>Meu C3</h1><p class="sub">Live Pack 1.0 flex · 2023/2024</p></div>
+    <button class="odo" data-act="km" aria-label="Atualizar quilometragem"><small>ODO</small><span id="odo">—</span><small>km</small></button>
+  </header>
+  <p id="warnStore" class="card" hidden>Este navegador não está guardando os dados. Faça um backup em Ajustes antes de fechar.</p>
+  <main>
+    <section class="view" id="v-painel"></section>
+    <section class="view" id="v-checklist" hidden></section>
+    <section class="view" id="v-abastecer" hidden></section>
+    <section class="view" id="v-cofrinho" hidden></section>
+    <section class="view" id="v-ajustes" hidden></section>
+  </main>
+</div>
+<nav class="tabs" aria-label="Seções">
+  <button data-tab="painel"><svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/></svg>Painel</button>
+  <button data-tab="checklist"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>Checklist</button>
+  <button data-tab="abastecer"><svg viewBox="0 0 24 24"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M7 8h5M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>Abastecer</button>
+  <button data-tab="cofrinho"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v5.5c0 1.5 3.100 2.8 7 2.8s7-1.300 7-2.8V6.5M5 12v5.500c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V12"/></svg>Cofrinho</button>
+  <button data-tab="ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</button>
+</nav>
+<div id="overlay" class="overlay" hidden><form id="sheet" class="sheet" novalidate></form></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- utilidades ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = (v, d = 0) => new Intl.NumberFormat('pt-BR', {minimumFractionDigits:d, maximumFractionDigits:d}).format(v);
+const brl = (v) => 'R$ ' + nf(v, Math.abs(v % 1) > 0.004 ? 2 : 0);
+const pad = (n) => String(n).padStart(2, '0');
+const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => isoOf(new Date());
+const parseISO = (s) => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fmtDate = (s) => s ? s.split('-').reverse().join('/') : '—';
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const fmtMonth = (s) => `${MESES[Number(s.slice(5,7))-1]}/${s.slice(2,4)}`;
+const addMonths = (iso, n) => { const d = parseISO(iso); const t = new Date(d.getFullYear(), d.getMonth()+n, 1); const last = new Date(t.getFullYear(), t.getMonth()+1, 0).getDate(); t.setDate(Math.min(d.getDate(), last)); return isoOf(t); };
+const addDays = (iso, n) => { const d = parseISO(iso); d.setDate(d.getDate()+n); return isoOf(d); };
+const daysBetween = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 864e5);
+const MONTH = 30.44;
+const uid = () => Math.random().toString(36).slice(2, 10);
+const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
+const parseNum = (s) => {
+  s = String(s ?? '').replace(/R\$|\s/g, '');
+  if (!s) return null;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const v = Number(s);
+  return Number.isFinite(v) && v >= 0 ? v : null;
+};
+
+/* ---------- plano do livrete Manutenção e Garantia, motor 1.0 ---------- */
+const ITEMS = [
+  {id:'oil',  name:'Óleo do motor (0W-20) e anel do bujão', km:10000, months:12, severe:true},
+  {id:'oilf', name:'Filtro de óleo', km:10000, months:12, severe:true},
+  {id:'cabin',name:'Filtro de cabine', km:20000, months:24, severe:true},
+  {id:'rot',  name:'Rodízio dos pneus', km:10000, months:null},
+  {id:'air',  name:'Filtro de ar do motor', km:20000, months:24, severe:true},
+  {id:'fuelf',name:'Filtro de combustível', km:20000, months:24},
+  {id:'brake',name:'Fluido de freio', km:null, months:24},
+  {id:'plugs',name:'Velas de ignição', km:40000, months:48},
+  {id:'belt', name:'Correia de acessórios', km:60000, months:36, severe:true},
+  {id:'gear', name:'Óleo do câmbio manual', km:120000, months:null},
+  {id:'cool', name:'Líquido de arrefecimento', km:240000, months:120}
+];
+const WEAR = [
+  {id:'tires', name:'Troca dos 4 pneus'},
+  {id:'pads', name:'Pastilhas de freio dianteiras'},
+  {id:'battery', name:'Bateria 60 Ah'},
+  {id:'wipers', name:'Palhetas'},
+  {id:'align', name:'Alinhamento e balanceamento'}
+];
+const ROUTINE = [
+  {id:'press', name:'Calibrar os pneus e o estepe', days:7, how:'Frios: 29 psi nos quatro. Carro carregado: 33 na frente, 36 atrás. Estepe: 60 psi.'},
+  {id:'oillvl', name:'Ver o nível do óleo', days:30, how:'Piso plano, motor desligado há 30 minutos.'},
+  {id:'coollvl', name:'Ver o líquido de arrefecimento', days:90, how:'Só com o motor frio, perto da marca MAXI.'},
+  {id:'brakelvl', name:'Ver o fluido de freio', days:30, how:'Perto da marca MAXI. Se baixou, veja as pastilhas.'},
+  {id:'wear', name:'Olhar o desgaste dos pneus', days:30, how:'Cortes, bolhas e a marca TWI (1,6 mm).'},
+  {id:'lights', name:'Testar luzes, palhetas e lavador', days:30, how:''},
+  {id:'ac', name:'Ligar o ar-condicionado por 10 minutos', days:15, how:''}
+];
+const CATS = {revisao:'Revisão', manutencao:'Peça ou serviço', pneus:'Pneus', documentos:'IPVA e documentos', seguro:'Seguro', lavagem:'Lavagem', estac:'Estacionamento', multa:'Multa', outros:'Outros'};
+
+/* DADOS DO CARRO (a versão pública do app é gerada sem eles) */
+const OWNER = null;
+/* FIM DOS DADOS DO CARRO */
+const SEED = {
+  v:1, setup:!!OWNER,
+  ...structuredClone(OWNER || {odo:[{date:today(), km:0}], revision:{lastN:0, lastKm:0, lastDate:today()}, history:[], items:{}}),
+  settings:{kmMonth:500, severe:false, severeAsked:false, coolant:'?'},
+  costs:{},
+  prices:{odd:600, even:900, big:1400, p120:1600, oil:300},
+  wear:{
+    tires:{cost:1750, km:50000, months:60, lastKm:null, lastDate:''},
+    pads:{cost:250, km:30000, months:null, lastKm:null, lastDate:''},
+    battery:{cost:600, km:null, months:36, lastKm:null, lastDate:''},
+    wipers:{cost:100, km:null, months:12, lastKm:null, lastDate:''},
+    align:{cost:150, km:10000, months:12, lastKm:null, lastDate:''}
+  },
+  annual:[], fuel:[], spends:[], pot:[], routine:{}
+};
+
+/* ---------- armazenamento no aparelho ---------- */
+let S = structuredClone(SEED);
+let loaded = false;
+let dbP = null;
+const openDB = () => dbP ||= new Promise((res, rej) => {
+  const timer = setTimeout(() => rej(new Error('timeout')), 2500);
+  const r = indexedDB.open('meu-c3', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => { clearTimeout(timer); res(r.result); };
+  r.onerror = () => { clearTimeout(timer); rej(r.error); };
+}).catch(e => { dbP = null; throw e; });
+const idbGet = async () => { const db = await openDB(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get('state'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); };
+const idbSet = async (v) => { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, 'state'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); };
+
+function normalize(x) {
+  if (!x || typeof x !== 'object' || x.v !== 1 || !Array.isArray(x.odo) || !x.odo.length) return null;
+  const base = structuredClone(SEED);
+  const out = Object.assign(base, x);
+  out.setup = x.setup !== false;
+  out.settings = Object.assign({}, SEED.settings, x.settings);
+  out.prices = Object.assign({}, SEED.prices, x.prices);
+  out.wear = Object.assign({}, structuredClone(SEED.wear), x.wear);
+  for (const k of ['history','annual','fuel','spends','pot']) if (!Array.isArray(out[k])) out[k] = [];
+  return out;
+}
+async function load() {
+  let data = null;
+  try { data = normalize(await idbGet()); } catch (e) {}
+  if (!data) { try { data = normalize(JSON.parse(localStorage.getItem('meu-c3'))); } catch (e) {} }
+  if (data) S = data;
+  loaded = true;
+  render();
+}
+let askedPersist = false;
+async function persist() {
+  if (!loaded) return;
+  if (!askedPersist) { askedPersist = true; try { navigator.storage?.persist?.(); } catch (e) {} }
+  let ok = false;
+  try { await idbSet(JSON.parse(JSON.stringify(S))); ok = true; } catch (e) {}
+  try { localStorage.setItem('meu-c3', JSON.stringify(S)); ok = true; } catch (e) {}
+  $('#warnStore').hidden = ok;
+}
+function commit(msg) {
+  persist();
+  render();
+  if (msg) toast(msg);
+}
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2600); }
+
+/* ---------- contas ---------- */
+const lastReading = () => S.odo.reduce((a, b) => b.date >= a.date ? b : a, S.odo[0]);
+const curKm = () => lastReading().km;
+function addReading(km, date) { if (km && date && km > curKm() && date >= lastReading().date) S.odo.push({date, km}); }
+function kmRate() {
+  const first = S.odo[0], last = lastReading();
+  const days = daysBetween(first.date, last.date);
+  if (days >= 30 && last.km > first.km) return {v: Math.max(50, (last.km - first.km) / days * MONTH), measured:true};
+  return {v: Math.max(50, S.settings.kmMonth || 500), measured:false};
+}
+function interval(it) {
+  let km = it.km, months = it.months;
+  if (it.id === 'cool' && S.settings.coolant === 'azul') { km = 80000; months = 36; }
+  if (S.settings.severe && it.severe) { km = km && km / 2; months = months && Math.round(months / 2); }
+  return {km, months};
+}
+function itemStatus(it) {
+  const {km, months} = interval(it);
+  const last = S.items[it.id] || {};
+  const cur = curKm(), t = today();
+  if (!last.lastKm && !last.lastDate) {
+    const due = (months && months <= 36) || (km && cur >= km);
+    return {s: due ? 'check' : 'note', nextKm:null, nextDate:null, last};
+  }
+  const nextKm = last.lastKm && km ? last.lastKm + km : null;
+  const nextDate = last.lastDate && months ? addMonths(last.lastDate, months) : null;
+  let s = 'ok';
+  if ((nextKm && cur >= nextKm) || (nextDate && t >= nextDate)) s = 'late';
+  else if ((nextKm && nextKm - cur <= 1000) || (nextDate && daysBetween(t, nextDate) <= 30)) s = 'soon';
+  else if ((months && !last.lastDate) || (km && !last.lastKm)) s = 'partial';
+  return {s, nextKm, nextDate, last};
+}
+const PILL = {late:['●','Vencido'], soon:['▲','Chegando'], check:['?','Comprovar'], partial:['?','Completar'], note:['?','Sem registro'], ok:['✓','Em dia']};
+const pill = (s) => `<span class="pill ${s}">${PILL[s][0]} ${PILL[s][1]}</span>`;
+
+const revNext = () => ({n: S.revision.lastN + 1, km: S.revision.lastKm + 10000, date: addMonths(S.revision.lastDate, 12)});
+function revContents(n) {
+  // revisão é anual: item com prazo só em anos entra pela data (2 anos = revisões pares)
+  return ITEMS.filter(it => { const k = it.id === 'cool' ? (S.settings.coolant === 'azul' ? 80000 : 240000) : it.km || it.months / 12 * 10000; return (n * 10000) % k === 0; });
+}
+const priceRev = (n) => n % 12 === 0 ? S.prices.p120 : n % 4 === 0 ? S.prices.big : n % 2 === 0 ? S.prices.even : S.prices.odd;
+const potBalance = () => sum(S.pot, p => p.value) - sum(S.spends.filter(s => s.fromPot), s => s.value);
+
+function makePlan() {
+  const t = today(), cur = curKm(), rate = kmRate().v, H = 24;
+  const ev = [];
+  const when = (dueKm, dueDate) => {
+    const a = dueKm != null ? (dueKm - cur) / rate : Infinity;
+    const b = dueDate ? daysBetween(t, dueDate) / MONTH : Infinity;
+    const m = Math.max(0, Math.min(a, b));
+    const date = m === 0 ? t : (b <= a ? dueDate : addDays(t, Math.round(m * MONTH)));
+    return {m, date};
+  };
+  let n = S.revision.lastN, bk = S.revision.lastKm, bd = S.revision.lastDate;
+  for (let i = 0; i < 12; i++) {
+    n++;
+    const w = when(bk + 10000, addMonths(bd, 12));
+    if (w.m > H) break;
+    ev.push({...w, label:`Revisão dos ${n*10} mil`, short:`${n*10} mil`, cost:priceRev(n), kind:'rev'});
+    bk = Math.round(cur + rate * w.m); bd = w.date;
+  }
+  if (S.settings.severe) {
+    let ok = S.items.oil?.lastKm ?? S.revision.lastKm, od = S.items.oil?.lastDate || S.revision.lastDate;
+    for (let i = 0; i < 30; i++) {
+      const w = when(ok + 5000, addMonths(od, 6));
+      if (w.m > H) break;
+      if (!ev.some(e => e.kind === 'rev' && Math.abs(e.m - w.m) < 1.5)) ev.push({...w, label:'Troca de óleo (uso severo)', short:'óleo', cost:S.prices.oil, kind:'oil'});
+      ok = Math.round(cur + rate * w.m); od = w.date;
+    }
+  }
+  let provision = 0;
+  for (const def of WEAR) {
+    const c = S.wear[def.id];
+    if (!c || !(c.cost > 0)) continue;
+    const life = Math.min(c.months || Infinity, c.km ? c.km / rate : Infinity);
+    if (!Number.isFinite(life)) continue;
+    let found = false;
+    if (c.lastKm || c.lastDate) {
+      let wk = c.lastKm || null, wd = c.lastDate || '';
+      for (let i = 0; i < 30; i++) {
+        const dk = c.km && wk ? wk + c.km : null, dd = c.months && wd ? addMonths(wd, c.months) : null;
+        if (dk == null && !dd) break;
+        const w = when(dk, dd);
+        if (w.m > H) break;
+        found = true;
+        ev.push({...w, label:def.name, short:'', cost:c.cost, kind:'wear'});
+        wk = Math.round(cur + rate * w.m); wd = w.date;
+      }
+    }
+    if (!found) provision += c.cost / Math.max(1, life);
+  }
+  for (const a of S.annual) {
+    const y = new Date().getFullYear();
+    for (let k = 0; k < 3; k++) {
+      const date = `${y+k}-${pad(a.month)}-10`;
+      const m = daysBetween(t, date) / MONTH;
+      if (m >= 0 && m <= H) ev.push({m, date, label:a.name, short:'', cost:a.cost, kind:'annual'});
+    }
+  }
+  for (const it of ITEMS) {
+    const c = S.costs[it.id];
+    if (c > 0 && !(S.settings.severe && (it.id === 'oil' || it.id === 'oilf')) && itemStatus(it).s === 'late') ev.push({m:0, date:t, label:it.name, short:'', cost:c, kind:'item'});
+  }
+  ev.sort((a, b) => a.m - b.m);
+  const bal = potBalance();
+  const nowEv = ev.filter(e => e.m < 1);
+  const nowSum = sum(nowEv, e => e.cost);
+  const free = Math.max(0, bal - nowSum);
+  let cum = 0, dep = 0, driver = null;
+  for (const e of ev) {
+    if (e.m < 1) continue;
+    cum += e.cost;
+    const need = (cum - free) / Math.floor(e.m);
+    if (need > dep) { dep = need; driver = e; }
+  }
+  const total = dep + provision;
+  const monthly = total > 0 ? Math.ceil(total / 10 - 1e-9) * 10 : 0;
+  const series = [{k:0, v:free, events:[]}];
+  let b = free;
+  for (let k = 1; k <= H; k++) {
+    const es = ev.filter(e => e.m >= 1 && Math.floor(e.m) === k);
+    b += monthly - sum(es, e => e.cost);
+    series.push({k, v:b, events:es});
+  }
+  return {ev, monthly, dep, provision, driver, nowEv, nowSum, short: Math.max(0, nowSum - bal), bal, series};
+}
+
+function fuelStats() {
+  const list = [...S.fuel].sort((a, b) => a.km - b.km);
+  const seg = [];
+  let full = null, acc = [];
+  for (const e of list) {
+    if (full) acc.push(e);
+    if (e.full) {
+      if (full && e.km > full.km) {
+        const kinds = new Set([full, ...acc.slice(0, -1)].map(x => x.kind));
+        seg.push({dist:e.km - full.km, liters:sum(acc, x => x.liters), cost:sum(acc, x => x.total), kind: kinds.size === 1 ? full.kind : 'misto'});
+      }
+      full = e; acc = [];
+    }
+  }
+  const by = (kind) => { const s = seg.filter(x => x.kind === kind); return s.length ? sum(s, x => x.dist) / sum(s, x => x.liters) : null; };
+  return {
+    gas: by('gasolina'), eta: by('etanol'),
+    all: seg.length ? sum(seg, x => x.dist) / sum(seg, x => x.liters) : null,
+    perKm: seg.length ? sum(seg, x => x.cost) / sum(seg, x => x.dist) : null
+  };
+}
+function monthTotals(count) {
+  const t = today().slice(0, 7) + '-01';
+  return Array.from({length:count}, (_, i) => {
+    const key = addMonths(t, i - count + 1).slice(0, 7);
+    const inM = (x) => x.date.startsWith(key);
+    return {
+      key,
+      fuel: sum(S.fuel.filter(inM), x => x.total),
+      mant: sum(S.spends.filter(x => inM(x) && ['revisao','manutencao','pneus'].includes(x.cat)), x => x.value),
+      other: sum(S.spends.filter(x => inM(x) && !['revisao','manutencao','pneus'].includes(x.cat)), x => x.value)
+    };
+  });
+}
+
+/* ---------- gráficos ---------- */
+const niceMax = (v) => { if (v <= 0) return 100; const p = 10 ** Math.floor(Math.log10(v)); for (const f of [1, 2, 3, 4, 5, 6, 8, 10]) if (v <= f * p) return f * p; return 10 * p; };
+function spendChart(rows) {
+  const W = 340, H = 170, L = 44, B = 20, T = 8;
+  const max = niceMax(Math.max(...rows.map(r => r.fuel + r.mant + r.other)));
+  const y = (v) => T + (H - T - B) * (1 - v / max);
+  const step = (W - L) / rows.length, bw = 22;
+  let g = [0, max/2, max].map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${nf(v)}</text>`).join('');
+  rows.forEach((r, i) => {
+    const x = L + step * i + (step - bw) / 2;
+    const parts = [[r.fuel,'var(--s1)'], [r.mant,'var(--s2)'], [r.other,'var(--s3)']].filter(p => p[0] > 0);
+    let base = 0;
+    parts.forEach((p, j) => {
+      const y1 = y(base + p[0]), y0 = y(base) - (j ? 2 : 0), h = Math.max(1, y0 - y1), top = j === parts.length - 1;
+      const rad = top ? Math.min(4, h) : 0;
+      g += `<path fill="${p[1]}" d="M${x} ${y1+h}V${y1+rad}q0 ${-rad} ${rad} ${-rad}h${bw-2*rad}q${rad} 0 ${rad} ${rad}V${y1+h}z"/>`;
+      base += p[0];
+    });
+    g += `<text x="${x+bw/2}" y="${H-5}" text-anchor="middle">${MESES[Number(r.key.slice(5))-1]}</text>`;
+    g += `<rect x="${L+step*i}" y="0" width="${step}" height="${H}" fill="transparent" data-tip="${esc(`${fmtMonth(r.key+'-01')}: combustível ${brl(r.fuel)}, manutenção ${brl(r.mant)}, outros ${brl(r.other)}`)}"><title>${fmtMonth(r.key+'-01')}: ${brl(r.fuel+r.mant+r.other)}</title></rect>`;
+  });
+  return `<div class="legend"><span><i style="background:var(--s1)"></i>Combustível</span><span><i style="background:var(--s2)"></i>Manutenção</span><span><i style="background:var(--s3)"></i>Outros</span></div>
+  <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gastos por mês nos últimos seis meses">${g}</svg><p class="muted" data-tipbox>Toque numa barra para ver o mês.</p>
+  <details><summary>Ver em tabela</summary><div class="scroll"><table><tr><th>Mês</th><th>Combustível</th><th>Manutenção</th><th>Outros</th></tr>${rows.map(r => `<tr><td>${fmtMonth(r.key+'-01')}</td><td>${nf(r.fuel)}</td><td>${nf(r.mant)}</td><td>${nf(r.other)}</td></tr>`).join('')}</table></div></details>`;
+}
+function potChart(series) {
+  const W = 340, H = 180, L = 44, B = 20, T = 18, R = 14;
+  const max = niceMax(Math.max(...series.map(p => p.v), 100));
+  const x = (k) => L + (W - L - R) * k / (series.length - 1);
+  const y = (v) => T + (H - T - B) * (1 - Math.max(0, v) / max);
+  let g = [0, max/2, max].map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${nf(v)}</text>`).join('');
+  const pts = [];
+  series.forEach((p, i) => {
+    const before = p.v + sum(p.events, e => e.cost);
+    if (p.events.length) pts.push(`${x(i)},${y(before)}`);
+    pts.push(`${x(i)},${y(p.v)}`);
+  });
+  g += `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>`;
+  let lastLab = -99;
+  series.forEach((p, i) => {
+    const rev = p.events.find(e => e.kind === 'rev');
+    if (rev) {
+      g += `<circle cx="${x(i)}" cy="${y(p.v)}" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
+      if (x(i) - lastLab > 46) { lastLab = x(i); g += `<text class="lab" x="${x(i)}" y="${y(p.v + sum(p.events, e => e.cost))-6}" text-anchor="middle">${esc(rev.short)}</text>`; }
+    }
+  });
+  const base = today().slice(0, 7) + '-01';
+  [0, 6, 12, 18, 24].forEach(k => g += `<text x="${x(k)}" y="${H-5}" text-anchor="${k === 24 ? 'end' : 'middle'}">${fmtMonth(addMonths(base, k))}</text>`);
+  const step = (W - L - R) / (series.length - 1);
+  series.forEach((p, i) => {
+    const txt = `${fmtMonth(addMonths(base, i))}: ${brl(Math.round(p.v))} no cofrinho${p.events.length ? ', depois de pagar ' + p.events.map(e => e.label + ' (' + brl(e.cost) + ')').join(' e ') : ''}`;
+    g += `<rect x="${x(i)-step/2}" y="0" width="${step}" height="${H}" fill="transparent" data-tip="${esc(txt)}"><title>${esc(txt)}</title></rect>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo previsto do cofrinho em 24 meses">${g}</svg><p class="muted" data-tipbox>Toque no gráfico para ver o saldo de cada mês.</p>`;
+}
+
+/* ---------- telas ---------- */
+const revItemsText = (n) => revContents(n).map(i => i.name.replace(/ \(.*?\)/, '').toLowerCase()).join(', ');
+
+function revisionCard() {
+  const r = revNext(), cur = curKm(), days = daysBetween(today(), r.date), km = r.km - cur;
+  const s = (km <= 0 || days <= 0) ? 'late' : (km <= 1000 || days <= 30) ? 'soon' : 'ok';
+  const left = km > 0 && days > 0 ? `Faltam ${nf(km)} km ou ${days} dias.` : `Já venceu por ${km <= 0 ? 'quilometragem' : 'data'}.`;
+  return `<div class="card"><div class="split"><h3>Próxima revisão · ${r.n*10} mil</h3>${pill(s)}</div>
+    <p class="big">${fmtDate(r.date)}</p>
+    <p class="num">ou aos ${nf(r.km)} km, o que vier primeiro. ${left}</p>
+    <p class="muted">Pelo plano: ${esc(revItemsText(r.n))}. Estimativa: ${brl(priceRev(r.n))}.</p>
+    <div class="row"><button class="btn sm ghost" data-act="rev">Registrar revisão feita</button></div></div>`;
+}
+function renderPainel(plan) {
+  const st = ITEMS.map(it => ({it, ...itemStatus(it)})).filter(x => ['late','soon','check','partial'].includes(x.s));
+  const order = {late:0, soon:1, check:2, partial:3};
+  const prio = ['oil','oilf','belt','brake','plugs','air','fuelf','cool','gear','cabin','rot'];
+  st.sort((a, b) => order[a.s] - order[b.s] || prio.indexOf(a.it.id) - prio.indexOf(b.it.id));
+  const due = ROUTINE.filter(r => !S.routine[r.id] || daysBetween(S.routine[r.id], today()) >= r.days);
+  const rows = monthTotals(6);
+  const any = rows.some(r => r.fuel + r.mant + r.other > 0);
+  let hints = '';
+  if (S.settings.coolant === '?') hints += `<div class="card"><h2>Qual a cor do líquido de arrefecimento?</h2><p class="muted">Olhe o reservatório com o motor frio. Rosa dura até 240 mil km ou 10 anos. Azul, 80 mil km ou 3 anos.</p><div class="row"><button class="btn sm ghost" data-act="cool" data-v="rosa">É rosa</button><button class="btn sm ghost" data-act="cool" data-v="azul">É azul</button></div></div>`;
+  if (!S.settings.severe && !S.settings.severeAsked) hints += `<div class="card"><h2>Você roda menos de 10 km por dia?</h2><p class="muted">Com trajetos curtos, o manual trata como uso severo: óleo e filtro a cada 5 mil km ou 6 meses.</p><div class="row"><button class="btn sm ghost" data-act="severe" data-v="1">Sim, é meu caso</button><button class="btn sm ghost" data-act="severe" data-v="0">Não</button></div></div>`;
+  $('#v-painel').innerHTML = `
+    <div class="card"><h3>Guarde por mês</h3><p class="big">${brl(plan.monthly)}</p>
+      <p class="num">No cofrinho: <b>${brl(plan.bal)}</b></p>
+      ${plan.nowSum > 0 ? `<p class="err">Já vence agora: ${esc(plan.nowEv.map(e => e.label).join(', '))} (${brl(plan.nowSum)}).</p>` : ''}
+      <div class="row"><button class="btn sm" data-act="dep">Guardar dinheiro</button><button class="btn sm ghost" data-go="cofrinho">Ver a conta</button></div></div>
+    ${revisionCard()}
+    ${hints}
+    <div class="card"><h2>Pede atenção</h2>${st.some(x => x.s === 'check') ? '<p class="muted">Peça à concessionária as ordens de serviço das revisões já feitas. Elas mostram se a correia, o fluido de freio e as velas foram trocados.</p>' : ''}${st.length ? `<div class="list">${st.slice(0, 5).map(x => `<div class="li"><div class="split"><span>${esc(x.it.name)}</span>${pill(x.s)}</div></div>`).join('')}</div>` : '<p class="muted">Nada vencido nem por comprovar.</p>'}
+      <div class="row"><button class="btn sm ghost" data-go="checklist">${st.length > 5 ? `Ver os ${st.length} itens` : 'Abrir checklist'}</button></div></div>
+    <div class="card"><h2>Rotina para hoje</h2>${due.length ? `<div class="list">${due.slice(0, 4).map(r => `<div class="li"><div class="split"><span>${esc(r.name)}</span><button class="btn sm ghost" data-act="routine" data-id="${r.id}">Feito</button></div></div>`).join('')}</div>${due.length > 4 ? `<p class="muted">Mais ${due.length - 4} no checklist.</p>` : ''}` : '<p class="muted">Tudo em dia.</p>'}</div>
+    <div class="card"><h2>Gastos</h2>${any ? spendChart(rows) : '<p class="muted">O gráfico aparece depois do primeiro abastecimento ou gasto registrado.</p>'}<div class="row"><button class="btn sm ghost" data-act="spend">Registrar gasto</button><button class="btn sm ghost" data-act="fuel">Registrar abastecimento</button></div></div>`;
+}
+function renderChecklist() {
+  const items = ITEMS.map(it => {
+    const x = itemStatus(it), iv = interval(it), last = x.last;
+    const lastTxt = last.lastKm || last.lastDate ? `Última: ${fmtDate(last.lastDate)}${last.lastKm ? ' · ' + nf(last.lastKm) + ' km' : ''}` : 'Sem registro da última troca';
+    const next = [x.nextKm ? nf(x.nextKm) + ' km' : '', x.nextDate ? fmtDate(x.nextDate) : ''].filter(Boolean).join(' ou ');
+    const every = [iv.km ? nf(iv.km) + ' km' : '', iv.months ? iv.months + ' meses' : ''].filter(Boolean).join(' ou ');
+    return `<div class="li"><div class="split"><b>${esc(it.name)}</b>${pill(x.s)}</div>
+      <p class="muted num">A cada ${every}. ${lastTxt}.${next ? ' Próxima: ' + next + '.' : ''}</p>
+      <div class="row"><button class="btn sm ghost" data-act="item" data-id="${it.id}">Marcar como feito</button></div></div>`;
+  }).join('');
+  const routine = ROUTINE.map(r => {
+    const last = S.routine[r.id];
+    const left = last ? r.days - daysBetween(last, today()) : 0;
+    return `<div class="li"><div class="split"><b>${esc(r.name)}</b><button class="btn sm ghost" data-act="routine" data-id="${r.id}">Feito</button></div>
+      <p class="muted">${r.days === 7 ? 'Toda semana' : 'A cada ' + r.days + ' dias'}. ${last ? (left > 0 ? `Próxima em ${left} dias.` : 'É hora de fazer.') : 'Ainda não marcado.'} ${esc(r.how)}</p></div>`;
+  }).join('');
+  $('#v-checklist').innerHTML = `${revisionCard()}
+    <div class="card"><h2>Peças e fluidos</h2><p class="muted">Intervalos do manual do C3 1.0. “Comprovar” quer dizer que falta a ordem de serviço.</p><div class="list">${items}</div></div>
+    <div class="card"><h2>Rotina</h2><div class="list">${routine}</div></div>
+    <div class="card"><h2>Revisões já feitas</h2><div class="scroll"><table><tr><th>Revisão</th><th>Data</th><th>Km</th></tr>${[...S.history].reverse().map(h => `<tr><td>${Number(h.n)}ª</td><td>${fmtDate(esc(h.date))}</td><td>${nf(h.km)}</td></tr>`).join('')}</table></div>${S.history.at(-1)?.undo ? '<div class="row"><button class="btn sm danger" data-act="undoRev">Apagar a última registrada</button></div>' : ''}</div>`;
+}
+const calc = {g:'', e:''};
+function calcResult(fs) {
+  const g = parseNum(calc.g), e = parseNum(calc.e);
+  if (!g || !e) return 'Digite os dois preços do posto.';
+  const limit = fs.gas && fs.eta ? fs.eta / fs.gas : 0.7;
+  const ratio = e / g;
+  return `${ratio < limit ? 'Etanol compensa' : 'Gasolina compensa'}: o etanol custa ${nf(ratio*100)}% da gasolina, e o limite ${fs.gas && fs.eta ? 'do seu carro' : 'de referência'} é ${nf(limit*100)}%.`;
+}
+function renderAbastecer() {
+  const fs = fuelStats();
+  const month = monthTotals(1)[0].fuel;
+  const f = [...S.fuel].sort((a, b) => b.date.localeCompare(a.date) || b.km - a.km);
+  const kl = (v) => v ? nf(v, 1) + ' km/l' : '—';
+  $('#v-abastecer').innerHTML = `
+    <button class="btn" data-act="fuel">Registrar abastecimento</button>
+    <div class="card"><h3>Consumo médio</h3><p class="big">${fs.all ? nf(fs.all, 1) : '—'} <span class="muted">km/l</span></p>
+      <p class="num">Gasolina: ${kl(fs.gas)} · Etanol: ${kl(fs.eta)}</p>
+      <p class="num">Custo por km: ${fs.perKm ? 'R$ ' + nf(fs.perKm, 2) : '—'} · Este mês: ${brl(month)}</p>
+      ${fs.all ? '' : '<p class="muted">O consumo sai a partir do segundo abastecimento com o tanque cheio.</p>'}</div>
+    <div class="card"><h2>Qual compensa hoje?</h2><div class="grid2">
+      <div class="field"><label for="pg">Gasolina (R$/l)</label><input type="text" inputmode="decimal" id="pg" data-calc="g" value="${esc(calc.g)}"></div>
+      <div class="field"><label for="pe">Etanol (R$/l)</label><input type="text" inputmode="decimal" id="pe" data-calc="e" value="${esc(calc.e)}"></div></div>
+      <p id="calcOut">${calcResult(fs)}</p></div>
+    <div class="card"><h2>Abastecimentos</h2>${f.length ? `<div class="list">${f.map(x => `<div class="li"><div class="split"><b class="num">${fmtDate(esc(x.date))} · ${x.kind === 'etanol' ? 'Etanol' : 'Gasolina'}</b><b class="num">${brl(x.total)}</b></div>
+      <div class="split"><p class="muted num">${nf(x.liters, 2)} l a R$ ${nf(x.total / x.liters, 2)} · ${nf(x.km)} km${x.full ? ' · tanque cheio' : ''}</p><button class="btn sm danger" data-del="fuel" data-id="${esc(x.id)}">Apagar</button></div></div>`).join('')}</div>` : '<p class="muted">Nenhum ainda. Encha o tanque e registre o primeiro.</p>'}</div>`;
+}
+function renderCofrinho(plan) {
+  const moves = [
+    ...S.pot.map(p => ({id:p.id, list:'pot', date:p.date, label:p.value >= 0 ? 'Guardado' : 'Retirado', value:p.value})),
+    ...S.spends.map(s => ({id:s.id, list:'spends', date:s.date, label:`${CATS[s.cat] || 'Gasto'}${s.desc ? ': ' + s.desc : ''}${s.fromPot ? ' (do cofrinho)' : ''}`, value:-s.value}))
+  ].sort((a, b) => b.date.localeCompare(a.date));
+  $('#v-cofrinho').innerHTML = `
+    <div class="card"><h3>Guarde por mês</h3><p class="big">${brl(plan.monthly)}</p>
+      <p class="num">${brl(Math.ceil(plan.dep))} para revisões e datas marcadas + ${brl(Math.ceil(plan.provision))} de reserva para desgaste (pneus, freios, bateria, palhetas), arredondado para cima.</p>
+      ${plan.driver ? `<p class="muted">O valor é puxado por: ${esc(plan.driver.label)}, em ${fmtMonth(plan.driver.date)}.</p>` : ''}
+      ${plan.short > 0 ? `<p class="err">Faltam ${brl(plan.short)} para o que já vence agora.</p>` : ''}
+      <p class="num">No cofrinho: <b>${brl(plan.bal)}</b></p>
+      <div class="row"><button class="btn sm" data-act="dep">Guardar</button><button class="btn sm ghost" data-act="wd">Retirar</button><button class="btn sm ghost" data-act="spend">Registrar gasto</button></div></div>
+    <div class="card"><h2>Saldo previsto em 24 meses</h2><p class="muted">Se você guardar o valor sugerido todo mês. A sobra é a reserva de desgaste, que não tem data marcada.</p>${potChart(plan.series)}</div>
+    <div class="card"><h2>O que vem por aí</h2><div class="list">${plan.ev.map(e => `<div class="li"><div class="split"><span>${esc(e.label)}<br><span class="muted">${e.m < 1 ? 'agora' : fmtMonth(e.date)}</span></span><b class="num">${brl(e.cost)}</b></div></div>`).join('') || '<p class="muted">Nada previsto.</p>'}</div>
+      <p class="muted">Valores estimados. Troque pelos orçamentos da sua oficina em Ajustes.</p>
+      ${ITEMS.some(i => itemStatus(i).s === 'check') ? '<p class="muted">Os itens “Comprovar” do checklist ficam fora da conta. Se algum precisar de troca, é um gasto a mais.</p>' : ''}</div>
+    <div class="card"><h2>Movimentos</h2>${moves.length ? `<div class="list">${moves.map(m => `<div class="li"><div class="split"><span>${esc(m.label)}<br><span class="muted">${fmtDate(esc(m.date))}</span></span><b class="num">${m.value < 0 ? '−' : '+'} ${brl(Math.abs(m.value))}</b></div><div class="row"><button class="btn sm danger" data-del="${m.list}" data-id="${esc(m.id)}">Apagar</button></div></div>`).join('')}</div>` : '<p class="muted">Nada guardado nem gasto ainda.</p>'}</div>`;
+}
+const field = (id, label, value, set, mode = 'decimal') => `<div class="field"><label for="${id}">${label}</label><input type="${mode === 'date' ? 'date' : 'text'}" ${mode === 'date' ? '' : `inputmode="${mode}"`} id="${id}" data-set="${set}" value="${esc(value ?? '')}"></div>`;
+function renderAjustes() {
+  const r = kmRate(), p = S.prices;
+  $('#v-ajustes').innerHTML = `
+    <div class="card"><h2>Seu uso</h2>
+      ${field('km', 'Quantos km você roda por mês?', S.settings.kmMonth, 'settings.kmMonth', 'numeric')}
+      <p class="muted">${r.measured ? `Pelo seu hodômetro, a conta já usa ${nf(r.v)} km por mês.` : 'Depois de 30 dias de registros, o app mede sozinho.'}</p>
+      <label class="checkline"><input type="checkbox" id="sev" data-set="settings.severe" ${S.settings.severe ? 'checked' : ''}><span>Uso severo (menos de 10 km por dia, poeira, muita marcha lenta ou carro parado)</span></label>
+      <div class="field"><label for="cool">Cor do líquido de arrefecimento</label><select id="cool" data-set="settings.coolant"><option value="?" ${S.settings.coolant === '?' ? 'selected' : ''}>Ainda não olhei</option><option value="rosa" ${S.settings.coolant === 'rosa' ? 'selected' : ''}>Rosa</option><option value="azul" ${S.settings.coolant === 'azul' ? 'selected' : ''}>Azul</option></select></div></div>
+    <div class="card"><h2>Preço das revisões (R$)</h2><p class="muted">Estimativas. Peça o orçamento na concessionária e corrija aqui.</p><div class="grid2">
+      ${field('p1', '70, 90, 110 mil', p.odd, 'prices.odd')}${field('p2', '80 mil', p.big, 'prices.big')}
+      ${field('p3', '100 mil', p.even, 'prices.even')}${field('p4', '120 mil', p.p120, 'prices.p120')}
+      ${field('p5', 'Óleo avulso', p.oil, 'prices.oil')}</div></div>
+    <div class="card"><h2>Desgaste</h2><p class="muted">Se souber quando trocou, preencha. Sem data, o app reserva um pouco por mês.</p>
+      ${WEAR.map(w => { const c = S.wear[w.id]; return `<details><summary>${w.name}: ${brl(c.cost || 0)}</summary><div class="grid2">
+        ${field(w.id+'c', 'Preço (R$)', c.cost, `wear.${w.id}.cost`)}
+        ${field(w.id+'k', 'Dura (km)', c.km, `wear.${w.id}.km`, 'numeric')}
+        ${field(w.id+'m', 'Dura (meses)', c.months, `wear.${w.id}.months`, 'numeric')}
+        ${field(w.id+'lk', 'Trocado aos (km)', c.lastKm, `wear.${w.id}.lastKm`, 'numeric')}
+        ${field(w.id+'ld', 'Trocado em', c.lastDate, `wear.${w.id}.lastDate`, 'date')}</div></details>`; }).join('')}
+      <details><summary>Preço de peças avulsas (entra quando vence)</summary><div class="grid2">${ITEMS.filter(i => i.id !== 'rot').map(i => field('ci'+i.id, i.name.replace(/ \(.*?\)/, ''), S.costs[i.id], `costs.${i.id}`)).join('')}</div></details></div>
+    <div class="card"><h2>Custos anuais</h2><p class="muted">IPVA, licenciamento e seguro, se quiser que entrem no cofrinho.</p>
+      ${S.annual.length ? `<div class="list">${S.annual.map(a => `<div class="li"><div class="split"><span>${esc(a.name)}<br><span class="muted">${MESES[a.month-1] || ''} · ${brl(a.cost)}</span></span><button class="btn sm danger" data-del="annual" data-id="${esc(a.id)}">Apagar</button></div></div>`).join('')}</div>` : ''}
+      <div class="row"><button class="btn sm ghost" data-act="annual">Adicionar custo anual</button></div></div>
+    <div class="card"><h2>Seus dados</h2><p class="muted">Ficam só neste aparelho, neste navegador. Faça um backup de vez em quando.</p>
+      <div class="row"><button class="btn sm" data-act="export">Fazer backup</button><button class="btn sm ghost" data-act="import">Restaurar backup</button><button class="btn sm danger" data-act="reset">Voltar ao início</button></div></div>
+    <div class="card"><h2>De onde vêm os números</h2>
+      <p class="muted">Intervalos: livrete Manutenção e Garantia do C3 1.0, páginas 20 a 24. Uso severo: <a href="https://www.citroen.com.br/content/dam/citroen/paginas/meu-citroen/manuais/citroen-novo-c3/CC21_Novo%20C3.BR.2022.11_MU00000342%20AM22.23.pdf" target="_blank" rel="noopener">guia Citroën Novo C3 2022/23</a>. Revisões: valores do site da Citroën citados numa <a href="https://www.reclameaqui.com.br/citroen-do-brasil/valores-excessivos-e-incoerencia-na-revisao-de-20000-km-do-citroen-c3-10_HVAQD_0oPjQtl9eW/" target="_blank" rel="noopener">reclamação de 07/2025</a> e a <a href="https://www.autossegredos.com.br/segredos/novo-citroen-c3-1-0-tera-revisoes-mais-baratas-que-argo-mobi-e-208/" target="_blank" rel="noopener">tabela de lançamento de 2022</a>. Pneus: <a href="https://www.magazineluiza.com.br/busca/19565r15" target="_blank" rel="noopener">Magazine Luiza</a>. Bateria: <a href="https://consultadeplaca.net/blog/bateria-de-carro-preco" target="_blank" rel="noopener">consultadeplaca</a>. Pastilhas: <a href="https://www.portoseguro.com.br/centro-automotivo/pastilha-de-freio" target="_blank" rel="noopener">Porto Seguro</a>. Palhetas, alinhamento, peças avulsas e vida útil são chutes para você ajustar.</p></div>`;
+}
+
+/* ---------- folha de formulário ---------- */
+let onSave = null;
+function openForm(title, fields, save, {note = '', button = 'Salvar'} = {}) {
+  onSave = {fields, save};
+  const html = fields.map(f => {
+    const id = 'f_' + f.name;
+    if (f.type === 'check') return `<label class="checkline"><input type="checkbox" id="${id}" ${f.value ? 'checked' : ''}><span>${esc(f.label)}</span></label>`;
+    if (f.type === 'multi') return `<div class="field"><label>${esc(f.label)}</label>${f.options.map(o => `<label class="checkline"><input type="checkbox" data-multi="${f.name}" value="${esc(o.v)}" ${o.on ? 'checked' : ''}><span>${esc(o.l)}</span></label>`).join('')}</div>`;
+    if (f.type === 'select') return `<div class="field"><label for="${id}">${esc(f.label)}</label><select id="${id}">${f.options.map(o => `<option value="${esc(o.v)}" ${String(o.v) === String(f.value) ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}</select></div>`;
+    return `<div class="field"><label for="${id}">${esc(f.label)}</label><input id="${id}" type="${f.type === 'date' ? 'date' : 'text'}" ${f.type === 'num' ? 'inputmode="decimal"' : ''} value="${esc(f.value ?? '')}"></div>`;
+  }).join('');
+  $('#sheet').innerHTML = `<h2>${esc(title)}</h2>${note ? `<p class="muted">${esc(note)}</p>` : ''}${html}<p class="err" id="formErr" hidden></p><div class="row"><button type="submit" class="btn">${button}</button><button type="button" class="btn ghost" data-act="close">Cancelar</button></div>`;
+  $('#overlay').hidden = false;
+}
+const closeForm = () => { $('#overlay').hidden = true; onSave = null; };
+$('#sheet').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  if (!onSave) return;
+  const out = {};
+  for (const f of onSave.fields) {
+    const el = document.getElementById('f_' + f.name);
+    if (f.type === 'multi') out[f.name] = [...document.querySelectorAll(`[data-multi="${f.name}"]:checked`)].map(x => x.value);
+    else if (f.type === 'check') out[f.name] = el.checked;
+    else if (f.type === 'num') {
+      const v = parseNum(el.value);
+      if (v == null && (f.required || el.value.trim())) return formError(`Confira o campo “${f.label}”.`);
+      out[f.name] = v;
+    } else {
+      out[f.name] = el.value.trim();
+      if (f.required && !out[f.name]) return formError(`Preencha o campo “${f.label}”.`);
+    }
+  }
+  const err = onSave.save(out);
+  if (err) return formError(err);
+  closeForm();
+});
+const formError = (msg) => { const e = $('#formErr'); e.textContent = msg; e.hidden = false; };
+
+const dateF = (label = 'Data') => ({name:'date', label, type:'date', value:today(), required:true});
+const kmF = (label = 'Km no painel') => ({name:'km', label, type:'num', value:curKm(), required:true});
+const badKm = (km) => km < 1 || km > curKm() + 30000 ? 'Confira o km: está muito diferente do último registro.' : '';
+const overPot = (value, fromPot) => fromPot && value > potBalance() + 0.004 ? `O cofrinho tem ${brl(potBalance())}. Desmarque a opção do cofrinho ou registre antes o que você guardou.` : '';
+
+const actions = {
+  close: closeForm,
+  setup: () => openForm('Dados do carro', [
+    {name:'km', label:'Km no painel hoje', type:'num', required:true},
+    {name:'revKm', label:'Km da última revisão', type:'num', required:true},
+    {name:'revDate', label:'Data da última revisão', type:'date', required:true}
+  ], (v) => {
+    const km = Math.round(v.km), revKm = Math.round(v.revKm), n = Math.round(revKm / 10000);
+    if (revKm > km) return 'O km da revisão não pode passar do km do painel.';
+    const done = {lastKm:revKm, lastDate:v.revDate};
+    Object.assign(S, {setup:true, odo:[{date:today(), km}], revision:{lastN:n, lastKm:revKm, lastDate:v.revDate},
+      history:n ? [{n, date:v.revDate, km:revKm}] : [], items:{oil:{...done}, oilf:{...done}}});
+    commit('Pronto');
+  }),
+  km: () => !S.setup ? actions.setup() : openForm('Atualizar o hodômetro', [kmF()], (v) => { if (badKm(v.km)) return badKm(v.km); S.odo.push({date:today(), km:Math.round(v.km)}); commit('Km atualizada'); }),
+  dep: () => openForm('Guardar no cofrinho', [{name:'value', label:'Valor (R$)', type:'num', value:makePlan().monthly, required:true}, dateF()], (v) => { if (!v.value) return 'Digite um valor.'; S.pot.push({id:uid(), date:v.date, value:v.value}); commit('Guardado'); }),
+  wd: () => openForm('Retirar do cofrinho', [{name:'value', label:'Valor (R$)', type:'num', required:true}, dateF()], (v) => { if (!v.value || v.value > potBalance()) return 'O valor passa do que há no cofrinho.'; S.pot.push({id:uid(), date:v.date, value:-v.value}); commit('Retirado'); }),
+  spend: () => openForm('Registrar gasto', [
+    {name:'cat', label:'Tipo', type:'select', value:'manutencao', options:Object.entries(CATS).map(([v,l]) => ({v,l}))},
+    {name:'desc', label:'Descrição', type:'text'}, {name:'value', label:'Valor (R$)', type:'num', required:true}, dateF(),
+    {name:'fromPot', label:'Paguei com o dinheiro do cofrinho', type:'check', value:potBalance() > 0}
+  ], (v) => { if (!v.value) return 'Digite um valor.'; if (overPot(v.value, v.fromPot)) return overPot(v.value, v.fromPot); S.spends.push({id:uid(), ...v}); commit('Gasto registrado'); }),
+  fuel: () => openForm('Registrar abastecimento', [
+    {name:'kind', label:'Combustível', type:'select', value:S.fuel.at(-1)?.kind || 'gasolina', options:[{v:'gasolina', l:'Gasolina'}, {v:'etanol', l:'Etanol'}]},
+    {name:'liters', label:'Litros', type:'num', required:true}, {name:'total', label:'Valor pago (R$)', type:'num', required:true},
+    kmF(), dateF(), {name:'full', label:'Enchi o tanque', type:'check', value:true}
+  ], (v) => {
+    if (!v.liters || v.liters > 60) return 'Confira os litros: o tanque tem 47.';
+    if (!v.total) return 'Digite o valor pago.';
+    if (badKm(v.km)) return badKm(v.km);
+    v.km = Math.round(v.km);
+    S.fuel.push({id:uid(), ...v}); addReading(v.km, v.date); commit('Abastecimento registrado');
+  }),
+  item: (el) => {
+    const it = ITEMS.find(i => i.id === el.dataset.id);
+    openForm(it.name, [dateF('Feito em'), kmF('Km quando foi feito'), {name:'cost', label:'Quanto pagou (R$, se quiser)', type:'num'}, {name:'fromPot', label:'Paguei com o dinheiro do cofrinho', type:'check', value:potBalance() > 0}], (v) => {
+      if (badKm(v.km)) return badKm(v.km);
+      if (v.cost && overPot(v.cost, v.fromPot)) return overPot(v.cost, v.fromPot);
+      const km = Math.round(v.km);
+      S.items[it.id] = {lastKm:km, lastDate:v.date};
+      addReading(km, v.date);
+      if (v.cost) S.spends.push({id:uid(), cat:'manutencao', desc:it.name, value:v.cost, date:v.date, fromPot:v.fromPot});
+      commit('Checklist atualizado');
+    });
+  },
+  rev: () => {
+    const r = revNext(), planned = new Set(revContents(r.n).map(i => i.id));
+    openForm(`Revisão dos ${r.n*10} mil`, [
+      dateF('Feita em'), kmF(), {name:'cost', label:'Quanto pagou (R$)', type:'num'},
+      {name:'fromPot', label:'Paguei com o dinheiro do cofrinho', type:'check', value:potBalance() > 0},
+      {name:'done', label:'O que foi trocado ou verificado', type:'multi', options:ITEMS.map(i => ({v:i.id, l:i.name, on:planned.has(i.id)}))}
+    ], (v) => {
+      if (badKm(v.km)) return badKm(v.km);
+      if (v.cost && overPot(v.cost, v.fromPot)) return overPot(v.cost, v.fromPot);
+      const km = Math.round(v.km), spendId = v.cost ? uid() : null;
+      const before = Object.fromEntries(v.done.map(id => [id, S.items[id] || null]));
+      S.history.push({n:r.n, date:v.date, km, undo:{revision:S.revision, items:before, spendId}});
+      S.revision = {lastN:r.n, lastKm:km, lastDate:v.date};
+      for (const id of v.done) S.items[id] = {lastKm:km, lastDate:v.date};
+      addReading(km, v.date);
+      if (v.cost) S.spends.push({id:spendId, cat:'revisao', desc:`${r.n*10} mil`, value:v.cost, date:v.date, fromPot:v.fromPot});
+      commit('Revisão registrada');
+    }, {note:'Marque pelo que está na ordem de serviço.'});
+  },
+  undoRev: () => openForm('Apagar a última revisão registrada?', [], () => {
+    const h = S.history.at(-1);
+    if (!h?.undo) return;
+    for (const [id, prev] of Object.entries(h.undo.items)) {
+      const now = S.items[id];
+      if (now && now.lastKm === h.km && now.lastDate === h.date) { if (prev) S.items[id] = prev; else delete S.items[id]; }
+    }
+    S.revision = h.undo.revision;
+    S.spends = S.spends.filter(x => x.id !== h.undo.spendId);
+    S.history.pop();
+    commit('Revisão apagada');
+  }, {note:'Desfaz as marcações e o gasto lançados junto com ela.', button:'Apagar'}),
+  annual: () => openForm('Custo anual', [{name:'name', label:'Nome (ex.: IPVA)', type:'text', required:true}, {name:'cost', label:'Valor (R$)', type:'num', required:true}, {name:'month', label:'Mês em que vence', type:'select', value:1, options:MESES.map((l, i) => ({v:i+1, l}))}], (v) => { S.annual.push({id:uid(), name:v.name, cost:v.cost, month:Number(v.month)}); commit('Adicionado'); }),
+  routine: (el) => { S.routine[el.dataset.id] = today(); commit('Marcado'); },
+  cool: (el) => { S.settings.coolant = el.dataset.v; commit(); },
+  severe: (el) => { S.settings.severe = el.dataset.v === '1'; S.settings.severeAsked = true; commit(); },
+  export: () => exportData(),
+  import: () => $('#importFile').click(),
+  reset: () => openForm('Voltar ao início?', [], () => { S = structuredClone(SEED); commit('Dados iniciais de volta'); }, {note:'Apaga abastecimentos, gastos e marcações deste aparelho. Faça um backup antes.', button:'Apagar e voltar'})
+};
+
+/* ---------- backup ---------- */
+const downloadsCap = window.claude?.use ? window.claude.use('downloads').catch(() => null) : null;
+async function exportData() {
+  const data = JSON.stringify(S, null, 1), filename = `meu-c3-backup-${today()}.json`;
+  if (downloadsCap) {
+    const d = await downloadsCap;
+    if (d) {
+      try { await d.save({filename, data}); toast('Backup salvo'); }
+      catch (e) { if (e?.code !== 'declined') showBackup(data); }
+    } else showBackup(data);
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Backup salvo nos downloads');
+}
+function showBackup(data) {
+  openForm('Copie o backup', [], () => { navigator.clipboard?.writeText(data).then(() => toast('Copiado'), () => toast('Selecione o texto e copie')); return 'Se não copiou, selecione o texto acima.'; }, {note:'Cole este texto num lugar seguro.', button:'Copiar'});
+  const t = document.createElement('textarea'); t.rows = 6; t.readOnly = true; t.value = data; t.setAttribute('aria-label', 'Texto do backup');
+  $('#sheet').insertBefore(t, $('#formErr'));
+}
+$('#importFile').addEventListener('change', async (ev) => {
+  const file = ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  let data = null;
+  try { data = normalize(JSON.parse(await file.text())); } catch (e) {}
+  if (!data) return toast('Este arquivo não é um backup do app');
+  openForm('Restaurar este backup?', [], () => { S = data; commit('Backup restaurado'); }, {note:`Substitui os dados deste aparelho pelos do arquivo (${data.fuel.length} abastecimentos, ${data.spends.length} gastos).`, button:'Restaurar'});
+});
+
+/* ---------- navegação e eventos ---------- */
+const TABS = ['painel','checklist','abastecer','cofrinho','ajustes'];
+const currentTab = () => TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'painel';
+function renderSetup() {
+  $('#v-painel').innerHTML = `<div class="card"><h2>Comece por aqui</h2><p class="muted">O app ainda não tem os dados do carro. Restaure o seu backup, ou informe o km e a última revisão.</p><div class="row"><button class="btn sm" data-act="import">Restaurar backup</button><button class="btn sm ghost" data-act="setup">Preencher agora</button></div></div>`;
+}
+function render() {
+  const tab = S.setup ? currentTab() : 'painel';
+  $('#odo').textContent = S.setup ? nf(curKm()) : '—';
+  TABS.forEach(t => $('#v-' + t).hidden = t !== tab);
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
+  if (!S.setup) return renderSetup();
+  const plan = makePlan();
+  if (tab === 'painel') renderPainel(plan);
+  else if (tab === 'checklist') renderChecklist();
+  else if (tab === 'abastecer') renderAbastecer();
+  else if (tab === 'cofrinho') renderCofrinho(plan);
+  else renderAjustes();
+}
+function go(tab) { if (currentTab() === tab) return render(); location.hash = tab; }
+window.addEventListener('hashchange', () => { closeForm(); render(); window.scrollTo(0, 0); });
+
+let armed = null;
+document.addEventListener('click', (ev) => {
+  const tip = ev.target.closest('[data-tip]');
+  if (tip) { const box = tip.closest('.card').querySelector('[data-tipbox]'); if (box) box.textContent = tip.getAttribute('data-tip'); return; }
+  const el = ev.target.closest('button');
+  if (!el) return;
+  if (el.dataset.tab) return go(el.dataset.tab);
+  if (el.dataset.go) return go(el.dataset.go);
+  if (el.dataset.del) {
+    if (armed !== el) { if (armed) armed.textContent = 'Apagar'; armed = el; el.textContent = 'Toque de novo para apagar'; return; }
+    const list = el.dataset.del;
+    S[list] = S[list].filter(x => x.id !== el.dataset.id);
+    armed = null;
+    return commit('Apagado');
+  }
+  const act = actions[el.dataset.act];
+  if (act) act(el);
+});
+document.addEventListener('input', (ev) => {
+  const k = ev.target.dataset?.calc;
+  if (k) { calc[k] = ev.target.value; $('#calcOut').textContent = calcResult(fuelStats()); }
+});
+document.addEventListener('change', (ev) => {
+  const el = ev.target, path = el.dataset?.set;
+  if (!path) return;
+  const keys = path.split('.'), last = keys.pop();
+  const obj = keys.reduce((o, k) => o[k], S);
+  if (el.type === 'checkbox') obj[last] = el.checked;
+  else if (el.type === 'date' || el.tagName === 'SELECT') obj[last] = el.value;
+  else {
+    const v = parseNum(el.value);
+    if (v == null && el.value.trim()) return toast('Digite só números');
+    obj[last] = v;
+  }
+  if (path === 'settings.severe') S.settings.severeAsked = true;
+  if (keys[0] === 'wear' && last === 'cost') el.closest('details').querySelector('summary').textContent = `${WEAR.find(w => w.id === keys[1]).name}: ${brl(obj.cost || 0)}`;
+  persist(); // sem redesenhar a tela, para o teclado não fechar entre um campo e outro
+  toast('Salvo');
+});
+$('#overlay').addEventListener('click', (ev) => { if (ev.target.id === 'overlay') closeForm(); });
+
+render();
+load();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
